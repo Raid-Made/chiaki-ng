@@ -87,6 +87,8 @@
     <string name="preferences_codec_title_h264">H264</string>
     <string name="preferences_codec_title_h265">H265 (PS5 only)</string>
     <string name="preferences_swap_cross_moon_title">Swap Cross/Moon and Box/Pyramid Buttons</string>
+    <string name="preferences_multi_controller_test_title">Experimental: 4-Controller Test</string>
+    <string name="preferences_multi_controller_test_summary">Tells the PS5 that 3 extra controllers are connected, to see if it accepts them. Only player 1 can be controlled. Turn off for normal play.</string>
     <string name="preferences_swap_cross_moon_summary">Swap face buttons if default mapping is incorrect (e.g. for 8BitDo controllers)</string>
     <string name="preferences_on_screen_controls_enabled_title">On-Screen Controls</string>
     <string name="preferences_on_screen_controls_enabled_summary">Show touch controls over the stream. Turn off when using a physical controller.</string>
@@ -119,6 +121,7 @@
     <string name="preferences_import_settings_key">import_settings</string>
     <string name="preferences_export_settings_key">export_settings</string>
     <string name="preferences_swap_cross_moon_key">swap_cross_moon</string>
+    <string name="preferences_multi_controller_test_key">multi_controller_test</string>
     <string name="preferences_resolution_key">stream_resolution</string>
     <string name="preferences_fps_key">stream_fps</string>
     <string name="preferences_bitrate_key">stream_bitrate</string>

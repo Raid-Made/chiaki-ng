@@ -20,6 +20,13 @@
             app:icon="@drawable/ic_gamepad" />
 
         <SwitchPreference
+            app:key="@string/preferences_multi_controller_test_key"
+            app:title="@string/preferences_multi_controller_test_title"
+            app:summary="@string/preferences_multi_controller_test_summary"
+            app:defaultValue="false"
+            app:icon="@drawable/ic_gamepad" />
+
+        <SwitchPreference
             app:key="@string/preferences_on_screen_controls_enabled_key"
             app:title="@string/preferences_on_screen_controls_enabled_title"
             app:summary="@string/preferences_on_screen_controls_enabled_summary"

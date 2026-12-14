@@ -69,7 +69,8 @@ data class ConnectInfo(
 	val host: String,
 	val registKey: ByteArray,
 	val morning: ByteArray,
-	val videoProfile: ConnectVideoProfile
+	val videoProfile: ConnectVideoProfile,
+	val extraControllers: Int = 0 // EXPERIMENTAL multi-controller test
 ): Parcelable
 
 private class ChiakiNative

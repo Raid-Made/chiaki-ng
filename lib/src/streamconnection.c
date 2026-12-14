@@ -51,7 +51,7 @@ static void stream_connection_takion_data_rumble(ChiakiStreamConnection *stream_
 static void stream_connection_takion_data_pad_info(ChiakiStreamConnection *stream_connection, uint8_t *buf, size_t buf_size);
 static void stream_connection_takion_data_trigger_effects(ChiakiStreamConnection *stream_connection, uint8_t *buf, size_t buf_size);
 static ChiakiErrorCode stream_connection_send_big(ChiakiStreamConnection *stream_connection);
-static ChiakiErrorCode stream_connection_send_controller_connection(ChiakiStreamConnection *stream_connection);
+static ChiakiErrorCode stream_connection_send_controller_connection(ChiakiStreamConnection *stream_connection, int32_t controller_id);
 static ChiakiErrorCode stream_connection_enable_microphone(ChiakiStreamConnection *stream_connection);
 static ChiakiErrorCode stream_connection_send_disconnect(ChiakiStreamConnection *stream_connection);
 static void stream_connection_takion_data_idle(ChiakiStreamConnection *stream_connection, uint8_t *buf, size_t buf_size);
@@ -685,6 +685,13 @@ static void stream_connection_takion_data_idle(ChiakiStreamConnection *stream_co
 	CHIAKI_LOGV(stream_connection->log, "StreamConnection received data with msg.type == %d", msg.type);
 	chiaki_log_hexdump(stream_connection->log, CHIAKI_LOG_VERBOSE, buf, buf_size);
 
+	if(stream_connection->session->connect_info.extra_controllers > 0
+		&& msg.type == tkproto_TakionMessage_PayloadType_CONTROLLERCONNECTION)
+	{
+		CHIAKI_LOGI(stream_connection->log, "MultiControllerTest: console sent controller connection message:");
+		chiaki_log_hexdump(stream_connection->log, CHIAKI_LOG_INFO, buf, buf_size);
+	}
+
 	switch (msg.type)
 	{
 	case tkproto_TakionMessage_PayloadType_DISCONNECT:
@@ -959,11 +966,20 @@ static void stream_connection_takion_data_expect_streaminfo(ChiakiStreamConnecti
 
 	stream_connection_send_streaminfo_ack(stream_connection);
 	
-	ChiakiErrorCode err = stream_connection_send_controller_connection(stream_connection);
+	ChiakiErrorCode err = stream_connection_send_controller_connection(stream_connection, -1);
 	if(err != CHIAKI_ERR_SUCCESS)
 	{
 		CHIAKI_LOGE(stream_connection->log, "StreamConnection failed to send controller connection");
 		goto error;
+	}
+
+	// EXPERIMENTAL multi-controller probe: tell the console about extra controllers.
+	// Only to see whether the console accepts them; their input is not sent yet.
+	for(uint8_t i = 1; i <= stream_connection->session->connect_info.extra_controllers; i++)
+	{
+		ChiakiErrorCode extra_err = stream_connection_send_controller_connection(stream_connection, i);
+		CHIAKI_LOGI(stream_connection->log, "MultiControllerTest: announced extra controller id %u: %s",
+			(unsigned)i, chiaki_error_string(extra_err));
 	}
 
 	err = stream_connection_enable_microphone(stream_connection);
@@ -1114,7 +1130,7 @@ static ChiakiErrorCode stream_connection_send_big(ChiakiStreamConnection *stream
 	return err;
 }
 
-static ChiakiErrorCode stream_connection_send_controller_connection(ChiakiStreamConnection *stream_connection)
+static ChiakiErrorCode stream_connection_send_controller_connection(ChiakiStreamConnection *stream_connection, int32_t controller_id)
 {
 	ChiakiSession *session = stream_connection->session;
 	tkproto_TakionMessage msg;
@@ -1124,7 +1140,9 @@ static ChiakiErrorCode stream_connection_send_controller_connection(ChiakiStream
 	msg.has_controller_connection_payload = true;
 	msg.controller_connection_payload.has_connected = true;
 	msg.controller_connection_payload.connected = true;
-	msg.controller_connection_payload.has_controller_id = false;
+	// controller_id < 0: leave the id out, as chiaki always has for the primary controller
+	msg.controller_connection_payload.has_controller_id = controller_id >= 0;
+	msg.controller_connection_payload.controller_id = controller_id >= 0 ? controller_id : 0;
 	msg.controller_connection_payload.has_controller_type = true;
 	msg.controller_connection_payload.controller_type = session->connect_info.enable_dualsense
 		? tkproto_ControllerConnectionPayload_ControllerType_DUALSENSE

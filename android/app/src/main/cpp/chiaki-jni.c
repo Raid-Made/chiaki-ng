@@ -272,6 +272,9 @@ JNIEXPORT void JNICALL JNI_FCN(sessionCreate)(JNIEnv *env, jobject obj, jobject 
 
 	connect_info.video_profile_auto_downgrade = true;
 
+	jint extra_controllers = E->GetIntField(env, connect_info_obj, E->GetFieldID(env, connect_info_class, "extraControllers", "I"));
+	connect_info.extra_controllers = extra_controllers < 0 ? 0 : (extra_controllers > 3 ? 3 : (uint8_t)extra_controllers);
+
 	session = CHIAKI_NEW(AndroidChiakiSession);
 	if(!session)
 	{

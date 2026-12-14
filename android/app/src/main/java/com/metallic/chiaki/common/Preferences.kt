@@ -89,6 +89,11 @@ class Preferences(context: Context)
 		get() = sharedPreferences.getBoolean(buttonHapticEnabledKey, true)
 		set(value) { sharedPreferences.edit().putBoolean(buttonHapticEnabledKey, value).apply() }
 
+	val multiControllerTestEnabledKey get() = resources.getString(R.string.preferences_multi_controller_test_key)
+	var multiControllerTestEnabled
+		get() = sharedPreferences.getBoolean(multiControllerTestEnabledKey, false)
+		set(value) { sharedPreferences.edit().putBoolean(multiControllerTestEnabledKey, value).apply() }
+
 	val logVerboseKey get() = resources.getString(R.string.preferences_log_verbose_key)
 	var logVerbose
 		get() = sharedPreferences.getBoolean(logVerboseKey, false)
